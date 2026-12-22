@@ -42,10 +42,16 @@ PRICES = {
     "gpt-6-astra": {"source": OPENAI_URL, "small": _openai(10.00, 1.00, 12.50, 50.00)},
 }
 
+# A replaced version counts as the one that replaced it, so stored usage is priced at the latest list price.
+REPLACED = {"claude-opus-5-5": "claude-opus-5-6"}
+
 
 def key(model):
-    """The price-table key of a model id: a trailing context suffix such as `[1m]` is not part of the identity."""
-    return re.sub(r"\[[^\]]*\]$", "", model) if isinstance(model, str) else None
+    """The price-table key of a model id: no trailing context suffix such as `[1m]`, and a replaced version as its successor."""
+    if not isinstance(model, str):
+        return None
+    name = re.sub(r"\[[^\]]*\]$", "", model)
+    return REPLACED.get(name, name)
 
 
 def known(model):

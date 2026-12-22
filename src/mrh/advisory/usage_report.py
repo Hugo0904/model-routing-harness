@@ -30,7 +30,7 @@ def _sum(entries, bucket_field):
 
 def _matches(candidate_model, actual_model):
     return (isinstance(candidate_model, str) and isinstance(actual_model, str) and
-            (candidate_model == actual_model or CLAUDE_ALIASES.get(candidate_model) == actual_model))
+            (candidate_model == actual_model or CLAUDE_ALIASES.get(candidate_model) == pricing.key(actual_model)))
 
 
 def summarize(rows, recorded, advice):

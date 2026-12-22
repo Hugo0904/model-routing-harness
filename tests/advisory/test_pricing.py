@@ -35,6 +35,11 @@ class PriceTableTests(unittest.TestCase):
     def test_a_context_suffix_is_not_part_of_the_identity_and_unknown_models_are_unknown(self):
         self.assertTrue(p.known("claude-opus-5-6[1m]")); self.assertFalse(p.known("claude-haiku-4-5-20251001")); self.assertFalse(p.known(None))
 
+    def test_a_replaced_version_is_priced_as_its_successor(self):
+        self.assertEqual(p.price_entry("claude-opus-5-5[1m]", entry(inp=M)), p.price_entry("claude-opus-5-6", entry(inp=M)))
+        self.assertAlmostEqual(p.saving({"claude-haiku-5-5": entry(inp=M)}, "claude-opus-5-5")["usd"], 3.90)
+        self.assertTrue(all(new in p.PRICES and old not in p.PRICES for old, new in p.REPLACED.items()))
+
 
 class ChildCostTests(unittest.TestCase):
     def test_each_token_kind_uses_its_own_rate(self):

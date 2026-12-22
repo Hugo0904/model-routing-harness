@@ -168,6 +168,8 @@ class SnapshotReportTests(Env):
         for candidate, actual in (("haiku", "custom-haiku-model"), ("sol", "gpt-6.1-sol"), ("haiku", "claude-haiku-unknown")):
             self.assertFalse(usage_report._matches(candidate, actual))
         self.assertTrue(usage_report._matches("haiku", "claude-haiku-5-5"))
+        self.assertTrue(usage_report._matches("opus", "claude-opus-5-6"))
+        self.assertTrue(usage_report._matches("opus", "claude-opus-5-5"))      # stored before 5.6 replaced it
         result = usage_report.empty()
         usage_report._compare(result, {"advice_request_id": "a", "platform": "codex", "models": json.dumps([{"model": "gpt-6-luna", "effort": "low"}])}, {},
                               {"a": {"candidates": json.dumps([{"model": "gpt-6-luna", "effort": "high"}])}})
