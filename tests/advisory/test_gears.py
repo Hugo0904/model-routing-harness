@@ -144,7 +144,7 @@ class EngineGearTests(unittest.TestCase):
             gear_settings([dict(GEARS[0], name="Mid"), dict(GEARS[1], name="mid"), *GEARS[2:]])
 
     def test_in_gears_mode_the_table_models_are_the_gears(self):
-        data = {"children_models": {"claude": {"claude-opus-5-5": 2, "claude-sonnet-5-5": 1, "claude-fable-5-2": 1}}, "children_started": 4}
+        data = {"children_models": {"claude": {"claude-opus-5-6": 2, "claude-sonnet-5-5": 1, "claude-fable-5-2": 1}}, "children_started": 4}
         self.assertEqual(stats_view.tier_model_children(data, gear_settings()["policy"]), (3, 4))           # opus is gear 5's model
         self.assertEqual(stats_view.tier_model_children(data, settings()["policy"]), (0, 4))
 

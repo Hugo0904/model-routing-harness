@@ -46,7 +46,7 @@ class OverheadTests(unittest.TestCase):
                                lambda: Fake(Classification("Light", .9)), clock=lambda: self.now)
         self.assertEqual(result.reason, "advice_reissue")
 
-    def transcript(self, call, usage, model="claude-opus-5-5", session="s"):
+    def transcript(self, call, usage, model="claude-opus-5-6", session="s"):
         line = {"type": "assistant", "message": {"id": "m-" + call, "model": model, "usage": usage,
                                                  "content": [{"type": "tool_use", "id": call}]}}
         with open(self.claude / "proj" / f"{session}.jsonl", "a") as handle:
@@ -73,15 +73,15 @@ class OverheadTests(unittest.TestCase):
         self.reissue("claude", "redo", "haiku")
         usage = {"small": {**BLANK, "input": 100, "cache_read": 1000}, "large": dict(BLANK), "requests": 1,
                  "output": None, "reasoning": None}
-        self.child_usage("claude", "redo", "claude-haiku-5-5", "haiku", usage, "claude-opus-5-5")
+        self.child_usage("claude", "redo", "claude-haiku-5-5", "haiku", usage, "claude-opus-5-6")
         report = self.build()
         self.assertEqual((report["delegations"], report["advised"], report["reissues"]), (1, 1, 1))
         pair = report["pairs"][0]
         self.assertAlmostEqual(pair["classifier_seconds"], 1.5)
         self.assertAlmostEqual(pair["classifier_usd"], 300 * 0.042 / 1_000_000)
         self.assertAlmostEqual(pair["deny_to_reissue_seconds"], 4.0, delta=0.5)
-        self.assertEqual(pair["main_model"], "claude-opus-5-5")
-        # opus 5.5: $4/M input, $0.20/M cache read
+        self.assertEqual(pair["main_model"], "claude-opus-5-6")
+        # opus 5.6: $4/M input, $0.20/M cache read
         self.assertAlmostEqual(pair["main_extra_input_usd"], 10 * 4 / 1e6 + 50_000 * 0.20 / 1e6)
         # same tokens on opus minus on haiku (input side)
         self.assertAlmostEqual(pair["saving_usd"], (100 * 4 + 1000 * 0.20) / 1e6 - (100 * 0.10 + 1000 * 0.01) / 1e6)
@@ -101,7 +101,7 @@ class OverheadTests(unittest.TestCase):
         usage = {"small": {**BLANK, "input": 100}, "large": dict(BLANK), "requests": 1, "output": None, "reasoning": None}
         self.assertTrue(self.store.record_child(Child("claude", "s", "redo", "haiku", None, "claude-haiku-5-5", "agent"), self.now))
         self.store.save_usage({"platform": "claude", "session_id": "s", "call_id": "redo", "ts": self.now, "source_file": "x",
-                               "models": ["claude-haiku-5-5"], "usage": {"claude-haiku-5-5": usage}, "parent_model": "claude-opus-5-5",
+                               "models": ["claude-haiku-5-5"], "usage": {"claude-haiku-5-5": usage}, "parent_model": "claude-opus-5-6",
                                "collected_at": self.now})
         report = self.build()
         self.assertIsNone(report["pairs"][0]["saving_usd"]); self.assertIn("舊格式", report["pairs"][0]["saving_unknown"])
@@ -183,7 +183,7 @@ class OverheadTests(unittest.TestCase):
         self.transcript("redo", {"input_tokens": 10, "cache_read_input_tokens": 420_000, "cache_creation_input_tokens": 0})
         self.reissue("claude", "redo", "haiku")
         usage = {"small": {**BLANK, "input": 100, "cache_read": 1000}, "large": dict(BLANK), "requests": 1, "output": None, "reasoning": None}
-        self.child_usage("claude", "redo", "claude-haiku-5-5", "haiku", usage, "claude-opus-5-5")
+        self.child_usage("claude", "redo", "claude-haiku-5-5", "haiku", usage, "claude-opus-5-6")
         with patch.dict(os.environ, {"MRH_CLAUDE_PROJECTS": str(self.claude)}):
             card = ctrl.dashboard_text(self.path, None, 100, False)
         self.assertIn("攔截回本率", card); self.assertIn("改用便宜模型省 $", card); self.assertIn("重派多花 $", card); self.assertIn("（1 次重派）", card)

@@ -18,7 +18,7 @@ def entry(inp=0, w5=0, w1=0, write=0, read=0, out=None, large=None, max_request=
 class PriceTableTests(unittest.TestCase):
     def test_every_price_is_the_published_one_with_a_source_and_a_date(self):
         # Claude page, 2026-10-16. Sonnet 5.5 cache reads are $0.10 there (an SDK doc said $0.20: the pricing page wins).
-        expected = {"claude-opus-5-5": (4, 5, 8, 0.20, 20), "claude-sonnet-5-5": (2, 2.5, 4, 0.10, 10), "claude-fable-5-1": (10, 12.5, 20, 0.25, 50)}
+        expected = {"claude-opus-5-6": (4, 5, 8, 0.20, 20), "claude-sonnet-5-5": (2, 2.5, 4, 0.10, 10), "claude-fable-5-1": (10, 12.5, 20, 0.25, 50)}
         for model, (inp, w5, w1, read, out) in expected.items():
             row = p.PRICES[model]["small"]
             self.assertEqual((row["input"], row["cache_write_5m"], row["cache_write_1h"], row["cache_read"], row["output"]), (inp, w5, w1, read, out), model)
@@ -33,7 +33,12 @@ class PriceTableTests(unittest.TestCase):
         self.assertRegex(p.CHECKED, r"^\d{4}-\d{2}-\d{2}$")
 
     def test_a_context_suffix_is_not_part_of_the_identity_and_unknown_models_are_unknown(self):
-        self.assertTrue(p.known("claude-opus-5-5[1m]")); self.assertFalse(p.known("claude-haiku-4-5-20251001")); self.assertFalse(p.known(None))
+        self.assertTrue(p.known("claude-opus-5-6[1m]")); self.assertFalse(p.known("claude-haiku-4-5-20251001")); self.assertFalse(p.known(None))
+
+    def test_a_replaced_version_is_priced_as_its_successor(self):
+        self.assertEqual(p.price_entry("claude-opus-5-5[1m]", entry(inp=M)), p.price_entry("claude-opus-5-6", entry(inp=M)))
+        self.assertAlmostEqual(p.saving({"claude-haiku-5-5": entry(inp=M)}, "claude-opus-5-5")["usd"], 3.90)
+        self.assertTrue(all(new in p.PRICES and old not in p.PRICES for old, new in p.REPLACED.items()))
 
 
 class ChildCostTests(unittest.TestCase):
@@ -46,8 +51,8 @@ class ChildCostTests(unittest.TestCase):
         self.assertAlmostEqual(cost["input_side"], 0.10 + 0.01 + 0.50 + 0.05)
 
     def test_zero_is_zero_but_a_missing_price_with_tokens_is_unknown_not_zero(self):
-        self.assertEqual(p.price_entry("claude-opus-5-5", entry(write=0))["input_side"], 0.0)        # no tokens: nothing to price
-        unpriced = p.price_entry("claude-opus-5-5", entry(inp=M, write=500))                         # cache write with no TTL split
+        self.assertEqual(p.price_entry("claude-opus-5-6", entry(write=0))["input_side"], 0.0)        # no tokens: nothing to price
+        unpriced = p.price_entry("claude-opus-5-6", entry(inp=M, write=500))                         # cache write with no TTL split
         self.assertIsNone(unpriced["input_side"]); self.assertTrue(any("cache_write" in r for r in unpriced["unknown"]))
         self.assertIsNone(p.price_entry("claude-haiku-4-5-20251001", entry(inp=5))["input_side"])
         self.assertIsNone(p.price_entry(MIXED, entry(inp=5))["input_side"])
@@ -67,7 +72,7 @@ class ChildCostTests(unittest.TestCase):
 
 class SavingTests(unittest.TestCase):
     def test_claude_saving_is_the_input_side_difference_and_says_so(self):
-        result = p.saving({"claude-haiku-5-5": entry(inp=M, read=M)}, "claude-opus-5-5")
+        result = p.saving({"claude-haiku-5-5": entry(inp=M, read=M)}, "claude-opus-5-6")
         self.assertAlmostEqual(result["usd"], (4 + 0.20) - (0.10 + 0.01)); self.assertEqual(result["scope"], "輸入端")
 
     def test_codex_saving_includes_the_exact_output(self):
@@ -75,7 +80,7 @@ class SavingTests(unittest.TestCase):
         self.assertAlmostEqual(result["usd"], (2 + 10) - (0.10 + 0.50)); self.assertEqual(result["scope"], "輸入＋輸出")
 
     def test_the_sign_is_kept_when_the_sub_agent_cost_more_and_the_same_model_saves_nothing(self):
-        self.assertLess(p.saving({"claude-opus-5-5": entry(inp=M)}, "claude-haiku-5-5")["usd"], 0)
+        self.assertLess(p.saving({"claude-opus-5-6": entry(inp=M)}, "claude-haiku-5-5")["usd"], 0)
         self.assertAlmostEqual(p.saving({"claude-sonnet-5-5": entry(inp=M)}, "claude-sonnet-5-5")["usd"], 0)
 
     def test_unknown_parent_or_prices_or_platform_give_a_reason_never_a_number(self):
@@ -83,7 +88,7 @@ class SavingTests(unittest.TestCase):
         for parent, fragment in ((None, "不知道主模型"), ("claude-haiku-4-5-20251001", "沒有官方價格"), ("gpt-6.1-sol", "不是同一個平台")):
             result = p.saving(usage, parent)
             self.assertIsNone(result["usd"]); self.assertIn(fragment, result["reason"])
-        self.assertIsNone(p.saving({"claude-opus-5-5": entry(inp=M, write=10)}, "claude-fable-5-1")["usd"])   # an unpriced write blocks it
+        self.assertIsNone(p.saving({"claude-opus-5-6": entry(inp=M, write=10)}, "claude-fable-5-1")["usd"])   # an unpriced write blocks it
         self.assertIsNone(p.saving({MIXED: entry(inp=M, out=5)}, "gpt-6.1-sol")["usd"])
 
 
