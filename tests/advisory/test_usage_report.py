@@ -48,9 +48,9 @@ class Env(unittest.TestCase):
 class SummaryTests(Env):
     def test_tokens_are_summed_per_platform_and_model_and_claude_output_stays_unknown(self):
         self.advised_child("claude", [{"model": "haiku", "effort": "medium"}], "haiku", "medium", [{"model": "claude-haiku-5-5", "effort": "medium"}],
-                           {"claude-haiku-5-5": entry(inp=M, read=2 * M)}, "claude-opus-5-5")
+                           {"claude-haiku-5-5": entry(inp=M, read=2 * M)}, "claude-opus-5-6")
         self.advised_child("claude", [{"model": "haiku", "effort": "medium"}], "haiku", "medium", [{"model": "claude-haiku-5-5", "effort": "medium"}],
-                           {"claude-haiku-5-5": entry(inp=M, read=M)}, "claude-opus-5-5")
+                           {"claude-haiku-5-5": entry(inp=M, read=M)}, "claude-opus-5-6")
         data = self.store.stats(0)["usage"]
         self.assertEqual((data["recorded"], data["collected"], data["uncollected"]), (2, 2, 0))
         slot = data["by_model"]["claude|claude-haiku-5-5"]
@@ -108,7 +108,7 @@ class SummaryTests(Env):
 
 class ScreenTests(Env):
     def seed(self):
-        self.advised_child("claude", [{"model": "haiku"}], "haiku", None, [{"model": "claude-sonnet-5-5"}], {"claude-sonnet-5-5": entry(inp=M, read=M)}, "claude-opus-5-5")
+        self.advised_child("claude", [{"model": "haiku"}], "haiku", None, [{"model": "claude-sonnet-5-5"}], {"claude-sonnet-5-5": entry(inp=M, read=M)}, "claude-opus-5-6")
         self.advised_child("codex", [{"model": "gpt-6-luna"}], "gpt-6-luna", None, [{"model": "gpt-6-luna"}], {"gpt-6-luna": entry(inp=M, out=1234)}, "gpt-6.1-sol")
         self.advised_child("claude", [{"model": "haiku"}], "haiku", None, [], {}, None, collect=False)
         return self.store.stats(0)
@@ -151,7 +151,7 @@ class SnapshotReportTests(Env):
         cases = [
             ([{"model": "claude-haiku-5-5"}], 1, [], 1),
             ([{"model": "claude-haiku-5-5", "effort": "high"}, {"model": "claude-sonnet-5-5", "effort": "low"}], 0, ["claude-sonnet-5-5"], 1),
-            ([{"model": "claude-opus-5-5", "effort": "low"}], 0, ["claude-opus-5-5"], 1),
+            ([{"model": "claude-opus-5-6", "effort": "low"}], 0, ["claude-opus-5-6"], 1),
             ([], 0, [], 1),
         ]
         for profiles, matching, mismatched, unknown_effort in cases:
@@ -182,7 +182,7 @@ class SnapshotReportTests(Env):
                            [{"model": "gpt-6-luna"}], {"gpt-6-luna": unknown}, "gpt-6.1-sol")
         legacy = entry(inp=123); legacy.pop("observation")
         self.advised_child("claude", [{"model": "haiku"}], "haiku", None,
-                           [{"model": "claude-haiku-5-5"}], {"claude-haiku-5-5": legacy}, "claude-opus-5-5")
+                           [{"model": "claude-haiku-5-5"}], {"claude-haiku-5-5": legacy}, "claude-opus-5-6")
         return self.store.stats(0)
 
     def test_unknown_totals_keep_labelled_subtotals_and_legacy_is_not_verified(self):

@@ -30,7 +30,8 @@ def _openai(inp, read, write, out):
 
 # USD per million tokens. A Claude cache write without a recorded 5-minute/1-hour split has no price (None): the TTL decides it.
 PRICES = {
-    "claude-opus-5-5": {"source": CLAUDE_URL, "small": _claude(4, 5, 8, 0.20, 20)},
+    # Opus 5.6 was checked on its own on 2026-12-22; CHECKED is the date of the whole table.
+    "claude-opus-5-6": {"source": CLAUDE_URL, "small": _claude(4, 5, 8, 0.20, 20)},
     "claude-sonnet-5-5": {"source": CLAUDE_URL, "small": _claude(2, 2.5, 4, 0.10, 10)},
     "claude-fable-5-1": {"source": CLAUDE_URL, "small": _claude(10, 12.5, 20, 0.25, 50)},
     # Haiku 5.5 is priced per request by prompt length (input + cache writes + cache reads): <= 100K or > 100K.

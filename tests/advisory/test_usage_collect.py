@@ -86,7 +86,7 @@ class ClaudeTests(Env):
         self.child("claude", "toolu_1", "a1")
         self.claude_agent("a1", "toolu_1", [claude_line("m1", "claude-haiku-5-5", inp=10, w5=500, read=100)] * 3
                           + [claude_line("m2", "claude-haiku-5-5", inp=20, w1=200, read=300, out=999)])
-        self.claude_parent("s1", {"toolu_1": "claude-opus-5-5"})
+        self.claude_parent("s1", {"toolu_1": "claude-opus-5-6"})
         summary = self.collect()
         self.assertEqual((summary["candidates"], summary["collected"]), (1, 1))
         (row,) = self.rows()
@@ -95,7 +95,7 @@ class ClaudeTests(Env):
         self.assertEqual(usage["small"], {"input": 30, "cache_write_5m": 500, "cache_write_1h": 200, "cache_write": 0, "cache_read": 400})
         self.assertIsNone(usage["output"]); self.assertIsNone(usage["reasoning"])                       # never an estimate
         self.assertEqual(json.loads(row["models"]), [{"model": "claude-haiku-5-5", "effort": "high"}])
-        self.assertEqual((row["parent_model"], row["source_file"], row["ts"]), ("claude-opus-5-5", "agent-a1.jsonl", NOW - 3600))
+        self.assertEqual((row["parent_model"], row["source_file"], row["ts"]), ("claude-opus-5-6", "agent-a1.jsonl", NOW - 3600))
 
     def test_large_prompts_are_separate_and_missing_ttl_split_cannot_publish_partial_total(self):
         self.child("claude", "toolu_2", "a2")

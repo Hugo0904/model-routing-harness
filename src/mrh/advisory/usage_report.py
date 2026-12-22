@@ -8,7 +8,7 @@ from mrh.advisory.usage_collect import _n, observation
 
 PLATFORMS = ("claude", "codex")
 # The Agent-tool aliases supported by this release, resolved only to explicit known IDs.
-CLAUDE_ALIASES = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+CLAUDE_ALIASES = {"haiku": "claude-haiku-5-5", "sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-6"}
 LEGACY = "舊版快照未重新驗證，請執行 mrh usage collect"
 
 

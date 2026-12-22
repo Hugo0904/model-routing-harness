@@ -35,7 +35,7 @@ class Fixed:
 def record(call=CALL, **over):
     """One assistant line of a synthetic main transcript, holding the Agent call `call`."""
     line = {"type": "assistant", "sessionId": SESSION, "isSidechain": False, "effort": "high", "uuid": "u-1",
-            "message": {"model": "claude-opus-5-5", "id": "msg_synthetic", "role": "assistant",
+            "message": {"model": "claude-opus-5-6", "id": "msg_synthetic", "role": "assistant",
                         "content": [{"type": "tool_use", "id": call, "name": "Agent",
                                      "input": {"description": "synthetic", "prompt": "synthetic task"}}]}}
     for key, value in over.items():
@@ -170,10 +170,10 @@ class UnreadableMainModelTests(Base):
             self.assertUnchanged(event)
         with patch("mrh.advisory.main_cap.below_main", side_effect=KeyError("synthetic")):
             self.assertUnchanged(event)
-        slow = lambda e: time.sleep(engine.MAIN_READ_SECONDS + 0.3) or ("claude-opus-5-5", "high")
+        slow = lambda e: time.sleep(engine.MAIN_READ_SECONDS + 0.3) or ("claude-opus-5-6", "high")
         with patch.object(claude_transcript, "main_model", side_effect=slow):
             self.assertUnchanged(event)
-        with patch.object(claude_transcript, "main_model", return_value=("claude-opus-5-5",)):     # malformed result
+        with patch.object(claude_transcript, "main_model", return_value=("claude-opus-5-6",)):     # malformed result
             self.assertUnchanged(event)
 
     def test_too_little_hook_time_left_skips_the_read(self):
